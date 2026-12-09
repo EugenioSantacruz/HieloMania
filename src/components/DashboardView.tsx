@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,6 +8,7 @@ import {
   Wallet,
   TrendingUp,
   TrendingDown,
+  HelpCircle,
 } from 'lucide-react';
 import type { DatosApp, MetodoPago } from '../types';
 import {
@@ -17,12 +18,14 @@ import {
   toLocalDateKey,
   type Periodo,
 } from '../utils/format';
+import { GuiaTourModal } from './GuiaTourModal';
 
 interface DashboardViewProps {
   data: DatosApp;
   onNuevaVenta: () => void;
   onVerHistorial: () => void;
   onIrAStock: () => void;
+  onIrASeccion?: (tab: 'dashboard' | 'ventas' | 'historial' | 'stock' | 'clientes') => void;
 }
 
 const DIAS_SEMANA_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -38,9 +41,26 @@ export function DashboardView({
   onNuevaVenta,
   onVerHistorial,
   onIrAStock,
+  onIrASeccion,
 }: DashboardViewProps) {
   const [periodo, setPeriodo] = useState<Periodo>('semana');
   const [offset, setOffset] = useState(0);
+  const [mostrarGuia, setMostrarGuia] = useState(false);
+
+  const esPrimerUso = data.ventas.length === 0 && data.movimientos.length === 0;
+
+  useEffect(() => {
+    const yaVioGuia = localStorage.getItem('hielomania_guia_vista_v1') === '1';
+    if (esPrimerUso && !yaVioGuia) {
+      setMostrarGuia(true);
+      localStorage.setItem('hielomania_guia_vista_v1', '1');
+    }
+  }, [esPrimerUso]);
+
+  const cerrarGuia = () => {
+    localStorage.setItem('hielomania_guia_vista_v1', '1');
+    setMostrarGuia(false);
+  };
 
   const refDate = useMemo(() => {
     const d = new Date();
@@ -126,8 +146,8 @@ export function DashboardView({
   }, [ventasFiltradas, ventasPrevias, data.productos]);
 
   const stockBajo = useMemo(
-    () => data.productos.filter((p) => p.stockActual <= 15),
-    [data.productos]
+    () => (esPrimerUso ? [] : data.productos.filter((p) => p.stockActual <= 15)),
+    [data.productos, esPrimerUso]
   );
 
   const fiadosGlobales = useMemo(() => {
@@ -356,6 +376,16 @@ export function DashboardView({
 
           <button
             type="button"
+            onClick={() => setMostrarGuia(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0a2e63] transition hover:bg-slate-50"
+            title="Recorrido por las secciones"
+          >
+            <HelpCircle className="h-4 w-4 text-sky-600" />
+            Ver guía
+          </button>
+
+          <button
+            type="button"
             onClick={onNuevaVenta}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#0a2e63] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0f3d82] active:scale-[0.99]"
           >
@@ -364,6 +394,75 @@ export function DashboardView({
           </button>
         </div>
       </div>
+
+      {/* Guía de primeros pasos cuando el negocio recién arranca */}
+      {esPrimerUso && (
+        <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-xs">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#0a2e63]">
+                Primeros pasos
+              </span>
+              <h3 className="mt-1.5 text-base font-bold text-[#0a2e63]">
+                ¡Bienvenido a HieloMania! Configurá tu negocio en 3 pasos
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Todavía no tenés stock ni ventas registradas. Seguí este orden para empezar:
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setMostrarGuia(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-[#0a2e63] transition hover:bg-sky-100/70"
+              >
+                <HelpCircle className="h-3.5 w-3.5 text-sky-600" />
+                Hacer un paseíto
+              </button>
+              <button
+                type="button"
+                onClick={onIrAStock}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a2e63] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#0f3d82]"
+              >
+                1. Ir a Productos
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onNuevaVenta}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0a2e63] transition hover:bg-slate-50"
+              >
+                Ir a Vender
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <p className="text-xs font-bold text-[#0a2e63]">1. Definí costo y precio</p>
+              <p className="mt-1 text-xs text-slate-500">
+                En <strong>Productos</strong>, cargá cuánto te cuesta producir o comprar cada bolsa y a qué precio la vendés en Gs.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <p className="text-xs font-bold text-[#0a2e63]">2. Cargá tu stock inicial</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Usá los botones rápidos (<strong>+10</strong>, <strong>+25</strong>, <strong>+50</strong>) o registrá un ingreso manual en Productos.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <p className="text-xs font-bold text-[#0a2e63]">3. Registrá tu primera venta</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Desde <strong>Vender</strong>, elegí cliente, cantidad y si fue efectivo, transferencia o fiado.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-3 text-[11px] text-slate-400">
+            Tip: si querés ver el sistema con datos de ejemplo primero, abrí tu usuario arriba a la derecha y tocá <strong>Restaurar demo</strong>.
+          </p>
+        </div>
+      )}
 
       {/* Alertas operativas sobrias */}
       {(stockBajo.length > 0 || fiadosGlobales.cantidad > 0) && (
@@ -876,6 +975,23 @@ export function DashboardView({
           </>
         )}
       </div>
+
+      {mostrarGuia && (
+        <GuiaTourModal
+          onClose={cerrarGuia}
+          onIrASeccion={(tab) => {
+            if (onIrASeccion) {
+              onIrASeccion(tab);
+            } else if (tab === 'ventas') {
+              onNuevaVenta();
+            } else if (tab === 'historial') {
+              onVerHistorial();
+            } else if (tab === 'stock') {
+              onIrAStock();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

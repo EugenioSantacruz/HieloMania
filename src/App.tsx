@@ -302,6 +302,7 @@ export function App() {
             onNuevaVenta={() => setTab('ventas')}
             onVerHistorial={() => setTab('historial')}
             onIrAStock={() => setTab('stock')}
+            onIrASeccion={(t) => setTab(t)}
           />
         )}
         {tab === 'ventas' && (
