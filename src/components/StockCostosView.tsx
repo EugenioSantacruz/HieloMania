@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { DatosApp } from '../types';
 import { formatDateShort, formatMoney } from '../utils/format';
+import { MoneyInput } from './MoneyInput';
 
 interface StockCostosViewProps {
   data: DatosApp;
@@ -224,21 +225,17 @@ export function StockCostosView({
               onChange={(e) => setProdStock(Number(e.target.value))}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-[#0a2e63] focus:outline-none"
             />
-            <input
-              type="number"
-              min={0}
+            <MoneyInput
               placeholder="Costo (Gs.)"
-              value={prodCosto || ''}
-              onChange={(e) => setProdCosto(Number(e.target.value))}
+              value={prodCosto}
+              onChange={setProdCosto}
               className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-[#0a2e63] focus:outline-none"
             />
             <div className="flex gap-2">
-              <input
-                type="number"
-                min={0}
+              <MoneyInput
                 placeholder="Venta (Gs.)"
-                value={prodPrecio || ''}
-                onChange={(e) => setProdPrecio(Number(e.target.value))}
+                value={prodPrecio}
+                onChange={setProdPrecio}
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-[#0a2e63] focus:outline-none"
               />
               <button
@@ -336,16 +333,14 @@ export function StockCostosView({
                     <label className="block text-[11px] font-semibold uppercase text-slate-400">
                       Costo (Gs.)
                     </label>
-                    <input
-                      type="number"
-                      min={0}
+                    <MoneyInput
                       value={currentEdit.costo}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setEditProds((prev) => ({
                           ...prev,
                           [prod.id]: {
                             ...currentEdit,
-                            costo: Math.max(0, Number(e.target.value)),
+                            costo: val,
                           },
                         }))
                       }
@@ -356,16 +351,14 @@ export function StockCostosView({
                     <label className="block text-[11px] font-semibold uppercase text-slate-400">
                       Venta (Gs.)
                     </label>
-                    <input
-                      type="number"
-                      min={0}
+                    <MoneyInput
                       value={currentEdit.precio}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setEditProds((prev) => ({
                           ...prev,
                           [prod.id]: {
                             ...currentEdit,
-                            precio: Math.max(0, Number(e.target.value)),
+                            precio: val,
                           },
                         }))
                       }
@@ -487,12 +480,10 @@ export function StockCostosView({
               <label className="block text-xs font-semibold text-slate-500">
                 Actualizar costo (opcional)
               </label>
-              <input
-                type="number"
-                min={0}
+              <MoneyInput
                 placeholder="Dejar vacío para mantener"
-                value={nuevoCosto}
-                onChange={(e) => setNuevoCosto(e.target.value)}
+                value={nuevoCosto === '' ? 0 : Number(nuevoCosto)}
+                onChange={(val) => setNuevoCosto(val === 0 ? '' : String(val))}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-[#0a2e63] focus:outline-none"
               />
             </div>

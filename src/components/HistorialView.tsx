@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { DatosApp, MetodoPago, Venta } from '../types';
 import { formatDateShort, formatMoney, toLocalDateKey, toLocalDateTimeInput } from '../utils/format';
+import { MoneyInput } from './MoneyInput';
 
 interface HistorialViewProps {
   data: DatosApp;
@@ -460,11 +461,9 @@ export function HistorialView({
                   <label className="block text-xs font-semibold text-slate-500">
                     Precio unitario (Gs.)
                   </label>
-                  <input
-                    type="number"
-                    min={0}
+                  <MoneyInput
                     value={editPrecio}
-                    onChange={(e) => setEditPrecio(Math.max(0, Number(e.target.value)))}
+                    onChange={setEditPrecio}
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-[#0a2e63] focus:outline-none"
                   />
                 </div>

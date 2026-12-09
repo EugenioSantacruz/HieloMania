@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { DatosApp, MetodoPago } from '../types';
 import { formatMoney, toLocalDateTimeInput } from '../utils/format';
+import { MoneyInput } from './MoneyInput';
 
 interface VentasViewProps {
   data: DatosApp;
@@ -381,11 +382,9 @@ export function VentasView({
                     </button>
                   )}
                 </div>
-                <input
-                  type="number"
-                  min={0}
+                <MoneyInput
                   value={precioUnitario}
-                  onChange={(e) => setPrecioUnitario(Math.max(0, Number(e.target.value)))}
+                  onChange={setPrecioUnitario}
                   className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-lg font-bold text-[#0a2e63] focus:border-[#0a2e63] focus:outline-none"
                 />
                 <p className="mt-1.5 text-[11px] text-slate-400">
