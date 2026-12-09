@@ -1,0 +1,9 @@
+node_modules
+dist
+gas-dist
+.clasp.json
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
